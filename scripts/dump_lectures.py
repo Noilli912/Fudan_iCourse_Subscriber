@@ -32,7 +32,7 @@ def dump_one(db: sqlite3.Connection, sub_id: str, out_dir: str) -> str:
         return ""
 
     ppts = db.execute(
-        "SELECT page_num, text AS ocr_text, ocr_status FROM ppt_pages "
+        "SELECT page_num, created_sec, text AS ocr_text, ocr_status FROM ppt_pages "
         "WHERE sub_id = ? ORDER BY page_num", (sub_id,),
     ).fetchall()
 
@@ -72,7 +72,8 @@ def dump_one(db: sqlite3.Connection, sub_id: str, out_dir: str) -> str:
         f.write("\n```\n\n---\n\n## OCR'd PPT Pages (status=done)\n\n")
         for p in done_pages:
             txt = (p["ocr_text"] or "").strip()
-            f.write(f"### Page {p['page_num']}\n\n```\n{txt}\n```\n\n")
+            sec = int(p["created_sec"] or 0)
+            f.write(f"### Page {p['page_num']} (t={sec // 60}:{sec % 60:02d})\n\n```\n{txt}\n```\n\n")
         if other_pages:
             f.write("---\n\n## Non-done PPT Pages\n\n")
             for p in other_pages:
